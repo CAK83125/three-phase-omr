@@ -138,10 +138,13 @@ if submit_btn:
             ENTRY_RESPONSES: " | ".join(detailed_log)
         }
         
-        res = requests.post(FORM_URL, data=form_data)
-        
+                headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        }
+        res = requests.post(FORM_URL, data=form_data, headers=headers)
+
         if res.status_code == 200:
             st.success(f"🎉 OMR Submitted! Your Score: **{score} / {len(st.session_state.test_questions)}**")
             st.info("Your responses have been recorded and sent to the administrator.")
         else:
-            st.error("⚠️ Could not submit responses. Please check that your Google Form does not require sign-in.")
+            st.error(f"⚠️ Error Code {res.status_code}: Could not submit responses.")
