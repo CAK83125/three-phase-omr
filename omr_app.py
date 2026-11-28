@@ -9,7 +9,7 @@ import os
 PDF_PATH = "question_bank.pdf"
 NUM_QUESTIONS = 20
 
-SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTt22aIe6REFEVwPhL5pZvvuFPUQLQ0V-7TeihAzUVpxlcAO0Qc_77AKhQQDIbzOY7/exec"
+SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxG-O5zm-4zMKXcdufI_mdPov0x8aeDYRC5lyDA66p-GfU_l67OMcvuA0z7f2D828hr/exec"
 
 st.set_page_config(page_title="Three Phase Loco - OMR Test", layout="centered")
 
