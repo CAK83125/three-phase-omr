@@ -23,7 +23,7 @@ def load_data_from_pdf(pdf_path):
     doc = fitz.open(pdf_path)
     full_text = ""
     answer_text = ""
-    
+
     for page in doc:
         text = page.get_text("text")
         if "ANSWER KEY" in text or page.number >= len(doc) - 2:
@@ -39,25 +39,24 @@ def load_data_from_pdf(pdf_path):
 
     questions = []
     q_blocks = re.split(r"(?=Q\.\s*\d+\.)", full_text)
-    
+
     for block in q_blocks:
         block = block.strip()
         if not block.startswith("Q."):
             continue
-            
+
         q_match = re.match(r"Q\.\s*(\d+)\.\s*(.*)", block, re.DOTALL)
         if not q_match:
             continue
-            
+
         q_num = q_match.group(1)
         rest = q_match.group(2)
-        
+
         parts = re.split(r"\n\s*(?=[A-Da-d][\)\.])", rest)
         if len(parts) >= 5:
-            first_part = parts[0]
-            q_text = first_part.strip().replace("\n", " ")
+            q_text = parts[0].strip().replace("\n", " ")
             options = [p.strip().replace("\n", " ") for p in parts[1:5]]
-            
+
             if q_num in answer_key:
                 questions.append({
                     "q_num": q_num,
@@ -65,7 +64,7 @@ def load_data_from_pdf(pdf_path):
                     "options": options,
                     "correct_letter": answer_key[q_num]
                 })
-                
+
     return questions
 
 # --- LOAD QUESTIONS ---
@@ -77,11 +76,16 @@ all_questions = load_data_from_pdf(PDF_PATH)
 
 # --- SESSION STATE ---
 if "test_questions" not in st.session_state:
-    st.session_state.test_questions = random.sample(all_questions, min(NUM_QUESTIONS, len(all_questions)))
+    st.session_state.test_questions = random.sample(
+        all_questions, min(NUM_QUESTIONS, len(all_questions))
+    )
 
 # --- UI HEADER ---
 st.title("🚆 Three Phase Loco - Online OMR Sheet")
-st.write(f"Total Questions Loaded: **{len(all_questions)}** | Randomly Selected: **{len(st.session_state.test_questions)}**")
+st.write(
+    f"Total Questions Loaded: **{len(all_questions)}** | "
+    f"Randomly Selected: **{len(st.session_state.test_questions)}**"
+)
 
 # --- USER DETAILS & OMR FORM ---
 with st.form("omr_form"):
@@ -90,14 +94,14 @@ with st.form("omr_form"):
         user_name = st.text_input("Candidate Name *")
     with col2:
         user_id = st.text_input("Employee / Roll ID *")
-        
+
     st.divider()
-    
+
     user_responses = {}
-    
+
     for idx, item in enumerate(st.session_state.test_questions, start=1):
         st.markdown(f"**{idx}. [Q.{item['q_num']}]** {item['question']}")
-        
+
         choice = st.radio(
             label=f"Select answer for Q.{item['q_num']}",
             options=item["options"],
@@ -118,33 +122,36 @@ if submit_btn:
     else:
         score = 0
         detailed_log = []
-        
+
         for item in st.session_state.test_questions:
             q_num = item["q_num"]
             selected = user_responses[q_num]
             selected_letter = selected[0].upper() if selected else "UNANSWERED"
             selected_full = selected if selected else "UNANSWERED"
             correct_letter = item["correct_letter"]
-            
+
             if selected_letter == correct_letter:
                 score += 1
-                
+
             detailed_log.append(f"Q{q_num}: [{selected_full}] (Key: {correct_letter})")
-            
+
         form_data = {
             ENTRY_NAME: user_name.strip(),
             ENTRY_ID: user_id.strip(),
             ENTRY_SCORE: f"{score}/{len(st.session_state.test_questions)}",
             ENTRY_RESPONSES: " | ".join(detailed_log)
         }
-           headers = {
+
+        headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         }
+
         res = requests.post(FORM_URL, data=form_data, headers=headers)
 
-
         if res.status_code == 200:
-            st.success(f"🎉 OMR Submitted! Your Score: **{score} / {len(st.session_state.test_questions)}**")
+            st.success(
+                f"🎉 OMR Submitted! Your Score: **{score} / {len(st.session_state.test_questions)}**"
+            )
             st.info("Your responses have been recorded and sent to the administrator.")
         else:
             st.error(f"⚠️ Error Code {res.status_code}: Could not submit responses.")
