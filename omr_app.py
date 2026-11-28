@@ -2,19 +2,20 @@ import streamlit as st
 import fitz  # PyMuPDF
 import re
 import random
-import pandas as pd
-from datetime import datetime
+import requests
 import os
-from streamlit_gsheets import GSheetsConnection
 
 # --- CONFIGURATION ---
 PDF_PATH = "question_bank.pdf"
 NUM_QUESTIONS = 20
 
-st.set_page_config(page_title="Three Phase Loco - OMR Test", layout="centered")
+FORM_URL = "https://google.com"
+ENTRY_NAME = "entry.1269835255"
+ENTRY_ID = "entry.1353212539"
+ENTRY_SCORE = "entry.551385263"
+ENTRY_RESPONSES = "entry.1243029411"
 
-# --- CONNECT TO GOOGLE SHEETS ---
-conn = st.connection("gsheets", type=GSheetsConnection)
+st.set_page_config(page_title="Three Phase Loco - OMR Test", layout="centered")
 
 # --- PARSE PDF QUESTIONS & ANSWERS ---
 @st.cache_data
@@ -82,25 +83,6 @@ if "test_questions" not in st.session_state:
 st.title("🚆 Three Phase Loco - Online OMR Sheet")
 st.write(f"Total Questions Loaded: **{len(all_questions)}** | Randomly Selected: **{len(st.session_state.test_questions)}**")
 
-# --- ADMIN SIDEBAR ---
-with st.sidebar:
-    st.header("Admin Panel")
-    admin_pass = st.text_input("Admin Password", type="password")
-    if admin_pass == "admin123":
-        try:
-            df_results = conn.read(worksheet="Sheet1", ttl=0)
-            st.write(f"Total Submissions: **{len(df_results)}**")
-            st.dataframe(df_results)
-            csv_data = df_results.to_csv(index=False).encode("utf-8")
-            st.download_button(
-                label="📥 Download All User Answers (CSV)",
-                data=csv_data,
-                file_name="omr_submissions.csv",
-                mime="text/csv"
-            )
-        except Exception as e:
-            st.info("No submissions yet or check Google Sheet connection.")
-
 # --- USER DETAILS & OMR FORM ---
 with st.form("omr_form"):
     col1, col2 = st.columns(2)
@@ -129,7 +111,7 @@ with st.form("omr_form"):
 
     submit_btn = st.form_submit_button("✅ Submit OMR Sheet", use_container_width=True)
 
-# --- HANDLE SUBMISSION & SAVE TO GOOGLE SHEETS ---
+# --- HANDLE SUBMISSION & SEND TO GOOGLE SHEET VIA FORM ---
 if submit_btn:
     if not user_name.strip() or not user_id.strip():
         st.warning("⚠️ Please enter both your Name and Employee/Roll ID before submitting.")
@@ -149,17 +131,17 @@ if submit_btn:
                 
             detailed_log.append(f"Q{q_num}: [{selected_full}] (Key: {correct_letter})")
             
-        new_row = pd.DataFrame([{
-            "Timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "Name": user_name.strip(),
-            "ID": user_id.strip(),
-            "Score": f"{score}/{len(st.session_state.test_questions)}",
-            "Responses": " | ".join(detailed_log)
-        }])
+        form_data = {
+            ENTRY_NAME: user_name.strip(),
+            ENTRY_ID: user_id.strip(),
+            ENTRY_SCORE: f"{score}/{len(st.session_state.test_questions)}",
+            ENTRY_RESPONSES: " | ".join(detailed_log)
+        }
         
-        existing_data = conn.read(worksheet="Sheet1", ttl=0)
-        updated_df = pd.concat([existing_data, new_row], ignore_index=True)
-        conn.update(worksheet="Sheet1", data=updated_df)
-            
-        st.success(f"🎉 OMR Submitted! Your Score: **{score} / {len(st.session_state.test_questions)}**")
-        st.info("Your responses have been recorded and sent to the administrator.")
+        res = requests.post(FORM_URL, data=form_data)
+        
+        if res.status_code == 200:
+            st.success(f"🎉 OMR Submitted! Your Score: **{score} / {len(st.session_state.test_questions)}**")
+            st.info("Your responses have been recorded and sent to the administrator.")
+        else:
+            st.error("⚠️ Could not submit responses. Please check that your Google Form does not require sign-in.")
