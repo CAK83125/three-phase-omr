@@ -53,7 +53,7 @@ def load_data_from_pdf(pdf_path):
         
         parts = re.split(r"\n\s*(?=[A-Da-d][\)\.])", rest)
         if len(parts) >= 5:
-            first_part = parts
+            first_part = parts[0]
             q_text = first_part.strip().replace("\n", " ")
             options = [p.strip().replace("\n", " ") for p in parts[1:5]]
             
@@ -140,7 +140,7 @@ if submit_btn:
         for item in st.session_state.test_questions:
             q_num = item["q_num"]
             selected = user_responses[q_num]
-            selected_letter = selected.upper() if selected else "UNANSWERED"
+            selected_letter = selected[0].upper() if selected else "UNANSWERED"
             selected_full = selected if selected else "UNANSWERED"
             correct_letter = item["correct_letter"]
             
