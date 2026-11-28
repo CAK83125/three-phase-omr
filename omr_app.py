@@ -139,8 +139,7 @@ if submit_btn:
         }
         
                 headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-        }
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
         res = requests.post(FORM_URL, data=form_data, headers=headers)
 
         if res.status_code == 200:
