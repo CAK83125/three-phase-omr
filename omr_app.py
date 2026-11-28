@@ -9,11 +9,7 @@ import os
 PDF_PATH = "question_bank.pdf"
 NUM_QUESTIONS = 20
 
-FORM_URL = "https://google.com"
-ENTRY_NAME = "entry.1269835255"
-ENTRY_ID = "entry.1353212539"
-ENTRY_SCORE = "entry.551385263"
-ENTRY_RESPONSES = "entry.1243029411"
+SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_URL_ENDING_IN_/exec_HERE"
 
 st.set_page_config(page_title="Three Phase Loco - OMR Test", layout="centered")
 
@@ -115,7 +111,7 @@ with st.form("omr_form"):
 
     submit_btn = st.form_submit_button("✅ Submit OMR Sheet", use_container_width=True)
 
-# --- HANDLE SUBMISSION & SEND TO GOOGLE SHEET VIA FORM ---
+# --- HANDLE SUBMISSION & SEND TO GOOGLE SHEET ---
 if submit_btn:
     if not user_name.strip() or not user_id.strip():
         st.warning("⚠️ Please enter both your Name and Employee/Roll ID before submitting.")
@@ -135,23 +131,19 @@ if submit_btn:
 
             detailed_log.append(f"Q{q_num}: [{selected_full}] (Key: {correct_letter})")
 
-        form_data = {
-            ENTRY_NAME: user_name.strip(),
-            ENTRY_ID: user_id.strip(),
-            ENTRY_SCORE: f"{score}/{len(st.session_state.test_questions)}",
-            ENTRY_RESPONSES: " | ".join(detailed_log)
+        payload = {
+            "name": user_name.strip(),
+            "id": user_id.strip(),
+            "score": f"{score}/{len(st.session_state.test_questions)}",
+            "responses": " | ".join(detailed_log)
         }
 
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-        }
+        res = requests.post(SCRIPT_URL, json=payload)
 
-        res = requests.get(FORM_URL, params=form_data, headers=headers)
-
-        if res.status_code == 200:
+        if res.status_code == 200 and "OK" in res.text:
             st.success(
                 f"🎉 OMR Submitted! Your Score: **{score} / {len(st.session_state.test_questions)}**"
             )
             st.info("Your responses have been recorded and sent to the administrator.")
         else:
-            st.error(f"⚠️ Error Code {res.status_code}: Could not submit responses.")
+            st.error("⚠️ Could not save responses. Please check the Apps Script deployment.")
