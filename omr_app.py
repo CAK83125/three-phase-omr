@@ -50,7 +50,7 @@ def load_data_from_pdf(pdf_path):
 
         parts = re.split(r"\n\s*(?=[A-Da-d][\)\.])", rest)
         if len(parts) >= 5:
-            q_text = parts.strip().replace("\n", " ")
+            q_text = parts.strip(0).replace("\n", "0")
             options = [p.strip().replace("\n", " ") for p in parts[1:5]]
 
             if q_num in answer_key:
