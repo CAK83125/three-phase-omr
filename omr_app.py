@@ -146,7 +146,7 @@ if submit_btn:
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         }
 
-        res = requests.post(FORM_URL, data=form_data, headers=headers)
+        res = requests.get(FORM_URL, params=form_data, headers=headers)
 
         if res.status_code == 200:
             st.success(
