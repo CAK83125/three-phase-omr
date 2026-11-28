@@ -138,7 +138,7 @@ if submit_btn:
             "responses": " | ".join(detailed_log)
         }
 
-        res = requests.post(SCRIPT_URL, json=payload)
+        res = requests.get(SCRIPT_URL, params=payload)
 
         if res.status_code == 200 and "OK" in res.text:
             st.success(
@@ -146,4 +146,4 @@ if submit_btn:
             )
             st.info("Your responses have been recorded and sent to the administrator.")
         else:
-            st.error("⚠️ Could not save responses. Please check the Apps Script deployment.")
+            st.error(f"⚠️ Status {res.status_code}: {res.text[:200]}")
