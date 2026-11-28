@@ -137,8 +137,7 @@ if submit_btn:
             ENTRY_SCORE: f"{score}/{len(st.session_state.test_questions)}",
             ENTRY_RESPONSES: " | ".join(detailed_log)
         }
-        
-               headers = {
+           headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         }
         res = requests.post(FORM_URL, data=form_data, headers=headers)
