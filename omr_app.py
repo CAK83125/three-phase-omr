@@ -9,7 +9,7 @@ import os
 PDF_PATH = "question_bank.pdf"
 NUM_QUESTIONS = 20
 
-SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_URL_ENDING_IN_/exec_HERE"
+SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTt22aIe6REFEVwPhL5pZvvuFPUQLQ0V-7TeihAzUVpxlcAO0Qc_77AKhQQDIbzOY7/exec"
 
 st.set_page_config(page_title="Three Phase Loco - OMR Test", layout="centered")
 
@@ -50,7 +50,7 @@ def load_data_from_pdf(pdf_path):
 
         parts = re.split(r"\n\s*(?=[A-Da-d][\)\.])", rest)
         if len(parts) >= 5:
-            q_text = parts[0].strip().replace("\n", " ")
+            q_text = parts.strip().replace("\n", " ")
             options = [p.strip().replace("\n", " ") for p in parts[1:5]]
 
             if q_num in answer_key:
@@ -122,7 +122,7 @@ if submit_btn:
         for item in st.session_state.test_questions:
             q_num = item["q_num"]
             selected = user_responses[q_num]
-            selected_letter = selected[0].upper() if selected else "UNANSWERED"
+            selected_letter = selected.upper() if selected else "UNANSWERED"
             selected_full = selected if selected else "UNANSWERED"
             correct_letter = item["correct_letter"]
 
